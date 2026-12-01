@@ -5,6 +5,7 @@ Testcase names match CompetiTest.nvim's default multi-file storage.
 """
 import argparse
 import difflib
+import io
 import json
 import re
 import select
@@ -601,6 +602,29 @@ def receive(source, port, timeout, new_problem=False, filename=None, prompt=Fals
     return 0
 
 
+def receive_with_failure_status(port, timeout):
+    # Helix opens literal %sh{...} text if an expansion fails or prints nothing.
+    # Always return an existing file for :open, including on failure.
+    output = io.StringIO()
+    try:
+        with redirect_stdout(output):
+            result = receive(None, port, timeout, new_problem=True, prompt=True, path_only=True)
+    except (ValueError, OSError) as exc:
+        print(f"Problem import failed: {exc}", file=sys.stderr)
+        result = 1
+    created = output.getvalue().strip()
+    if result == 0 and created:
+        print(created)
+    else:
+        # Show the failure in a real buffer rather than a new empty buffer
+        # named %sh{...}; avoid interpolating the current path into a shell.
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", prefix="hxct-import-",
+                                         suffix=".txt", delete=False) as status:
+            status.write("No problem imported.\nStart Space r p and click Competitive Companion on the problem page within 60 seconds.\n")
+        print(status.name)
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
@@ -631,6 +655,7 @@ def main(argv=None):
             filename_options.add_argument("--prompt", action="store_true", help="ask for a relative .cpp path in Fuzzel")
             filename_options.add_argument("--name", help="output .cpp path relative to the current directory")
             cmd.add_argument("--path-only", action="store_true", help="print only the created path for Helix :open")
+            cmd.add_argument("--status-on-failure", action="store_true", help="open an explanatory file in Helix if no problem is imported")
         if name == "new":
             filename_options = cmd.add_mutually_exclusive_group(required=True)
             filename_options.add_argument("--prompt", action="store_true", help="ask for a relative .cpp path in Fuzzel")
@@ -689,6 +714,10 @@ def main(argv=None):
                 filename_path(filename)  # Explicit names fail before listening on collisions.
             if args.action == "receive-problem" and args.path_only and not args.prompt:
                 raise ValueError("--path-only requires --prompt")
+            if args.action == "receive-problem" and args.status_on_failure:
+                if not args.path_only or not args.prompt:
+                    raise ValueError("--status-on-failure requires --prompt --path-only")
+                return receive_with_failure_status(args.port, args.timeout)
             return receive(source, args.port, args.timeout,
                            args.action == "receive-problem", filename,
                            args.action == "receive-problem" and args.prompt,

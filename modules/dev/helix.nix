@@ -1,5 +1,10 @@
 _: {
-  flake.modules.homeManager.dev = { pkgs, inputs, lib, ... }: {
+  flake.modules.homeManager.dev = { pkgs, inputs, lib, ... }: let
+    hxct = pkgs.writeShellScriptBin "hxct" ''
+      export PATH="${pkgs.alacritty}/bin:${pkgs.fuzzel}/bin:$PATH"
+      exec ${pkgs.python3}/bin/python3 ${../../packages/hxct.py} "$@"
+    '';
+  in {
     imports = [ inputs.helix-plugins.homeManagerModules.default ];
 
     programs.helix = {
@@ -47,22 +52,22 @@ _: {
         ];
         r = [
           ":write"
-          ":sh hxct run \"%{buffer_name}\" --window 2>&1 || true"
+          ":sh ${lib.getExe hxct} run \"%{buffer_name}\" --window 2>&1 || true"
         ];
-        p = ":open \"%sh{hxct receive-problem --prompt --path-only}\"";
-        P = ":open \"%sh{hxct new --prompt --path-only --misc}\"";
+        p = ":open \"%sh{${lib.getExe hxct} receive-problem --prompt --path-only --status-on-failure}\"";
+        P = ":open \"%sh{${lib.getExe hxct} new --prompt --path-only --misc}\"";
         n = "rename_symbol"; # Space r previously renamed symbols.
       };
       settings.keys.normal.space.G.V = ":dap-variables"; # Keep the built-in Space G v popup.
       settings.keys.normal.space.t = {
         a = [
           ":write"
-          ":sh hxct add \"%{buffer_name}\" --window"
+          ":sh ${lib.getExe hxct} add \"%{buffer_name}\" --window"
         ];
-        l = ":sh hxct list \"%{buffer_name}\"";
+        l = ":sh ${lib.getExe hxct} list \"%{buffer_name}\"";
         c = [
           ":write"
-          ":sh hxct receive \"%{buffer_name}\""
+          ":sh ${lib.getExe hxct} receive \"%{buffer_name}\""
         ];
       };
 
@@ -219,10 +224,7 @@ _: {
         export HXDBG_PYTHON=${pkgs.python3}/bin/python3
         exec ${pkgs.python3}/bin/python3 ${../../packages/hxdbg_io.py} "$@"
       '')
-      (pkgs.writeShellScriptBin "hxct" ''
-        export PATH="${pkgs.alacritty}/bin:${pkgs.fuzzel}/bin:$PATH"
-        exec ${pkgs.python3}/bin/python3 ${../../packages/hxct.py} "$@"
-      '')
+      hxct
       texlab
       svelte-language-server
       typescript-language-server

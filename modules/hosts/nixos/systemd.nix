@@ -36,7 +36,7 @@ _: {
 
         serviceConfig = {
           ExecStart = "${pkgs.tailscale}/bin/tailscale serve --yes --bg=false --https=43211 http://127.0.0.1:43211";
-          Restart = "on-failure";
+          Restart = "always";
           RestartSec = 5;
         };
       };

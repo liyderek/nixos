@@ -9,6 +9,17 @@ _: {
         config.common.default = [ "gtk" ];
       };
 
+      hardware.printers = {
+        ensurePrinters = [
+          {
+            name = "Brother_HL_L8360CDW_series";
+            deviceUri = "ipp://BRWDCE994421D9D.local:631/ipp/print";
+            model = "everywhere";
+          }
+        ];
+        ensureDefaultPrinter = "Brother_HL_L8360CDW_series";
+      };
+
       services = {
         # Enable the X11 windowing system.
         # You can disable this if you're only using the Wayland session.

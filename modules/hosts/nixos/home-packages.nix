@@ -10,7 +10,6 @@ _: {
       gamescope
       adwsteamgtk
       ollama-rocm
-      badlion-client
       android-studio
       omnissa-horizon-client
       parsec-bin

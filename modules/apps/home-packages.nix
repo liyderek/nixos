@@ -62,7 +62,7 @@ _: {
           zulu
           jetbrains.idea
           slack
-          jetbrains.clion
+          # CLion 2026.2.4.1 is marked insecure (CVE-2026-111497); restore after a fixed update.
           fontforge
           networkmanager_dmenu
           bemenu
