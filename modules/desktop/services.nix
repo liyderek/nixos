@@ -9,15 +9,31 @@ _: {
         config.common.default = [ "gtk" ];
       };
 
-      hardware.printers = {
-        ensurePrinters = [
-          {
-            name = "Brother_HL_L8360CDW_series";
-            deviceUri = "ipp://BRWDCE994421D9D.local:631/ipp/print";
-            model = "everywhere";
-          }
+      # Driverless provisioning queries the printer. An offline printer must
+      # not fail cups.service and the entire system activation.
+      systemd.services.brother-printer = {
+        description = "Provision Brother printer when reachable";
+        after = [ "cups.service" ];
+        requires = [ "cups.service" ];
+        path = [
+          pkgs.cups
+          pkgs.glibc.bin
         ];
-        ensureDefaultPrinter = "Brother_HL_L8360CDW_series";
+        serviceConfig.Type = "oneshot";
+        script = ''
+          if getent hosts BRWDCE994421D9D.local >/dev/null; then
+            if lpadmin -p Brother_HL_L8360CDW_series -E -m everywhere -v ipp://BRWDCE994421D9D.local:631/ipp/print; then
+              lpadmin -d Brother_HL_L8360CDW_series || true
+            fi
+          fi
+        '';
+      };
+      systemd.timers.brother-printer = {
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnBootSec = "2m";
+          OnUnitInactiveSec = "10m";
+        };
       };
 
       services = {
