@@ -17,13 +17,13 @@ _: {
         requires = [ "cups.service" ];
         path = [
           pkgs.cups
-          pkgs.glibc.bin
+          pkgs.glibc.getent
         ];
         serviceConfig.Type = "oneshot";
         script = ''
-          if getent hosts BRWDCE994421D9D.local >/dev/null; then
-            if lpadmin -p Brother_HL_L8360CDW_series -E -m everywhere -v ipp://BRWDCE994421D9D.local:631/ipp/print; then
-              lpadmin -d Brother_HL_L8360CDW_series || true
+          if getent hosts BRN94DDF8BCC7D9.local >/dev/null; then
+            if lpadmin -p Brother_MFC_L2807DW -E -m everywhere -v ipp://BRN94DDF8BCC7D9.local:631/ipp/print; then
+              lpadmin -d Brother_MFC_L2807DW || true
             fi
           fi
         '';
