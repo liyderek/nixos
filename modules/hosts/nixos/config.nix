@@ -1,6 +1,11 @@
 _: {
   configurations.nixos.nixos.module = { config, lib, pkgs, ... }: {
     networking.hostName = "nixos";
+    hardware.bluetooth = {
+      enable = true;
+      powerOnBoot = true;
+    };
+    services.blueman.enable = true;
     networking.firewall = {
       allowedTCPPorts = [
         47984
