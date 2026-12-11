@@ -1,5 +1,5 @@
---- a/dist/.setup/provider-e3vhVdej.mjs
-+++ b/dist/.setup/provider-e3vhVdej.mjs
+--- a/dist/.setup/provider-hffNMNUJ.mjs
++++ b/dist/.setup/provider-hffNMNUJ.mjs
 @@ -2170,2 +2170,3 @@
 +import { isOwnerPersonalJarvis } from "./personal-jarvis.mjs";
  // extensions/discord/src/monitor/native-command-auth.ts
