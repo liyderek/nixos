@@ -1,5 +1,5 @@
---- a/dist/.setup/provider-hffNMNUJ.mjs
-+++ b/dist/.setup/provider-hffNMNUJ.mjs
+--- a/dist/.setup/provider-DHDuIKKU.mjs
++++ b/dist/.setup/provider-DHDuIKKU.mjs
 @@ -2170,2 +2170,3 @@
 +import { isOwnerPersonalJarvis } from "./personal-jarvis.mjs";
  // extensions/discord/src/monitor/native-command-auth.ts

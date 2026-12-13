@@ -26,7 +26,7 @@ _: {
             libxml2
             glib
             glibc
-            libz
+            zlib
           ];
         };
 
